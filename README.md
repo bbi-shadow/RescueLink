@@ -28,12 +28,13 @@ curl http://localhost:8080/api/health
 
 Mở Chrome `http://localhost:8080` trên máy server, hoặc `http://IP:8080` từ máy cùng LAN đã kết nối được. ADMIN_TOKEN trong `.env` dùng trên web; DRILL_KEY chỉ dùng gateway. Không commit/chia sẻ `.env`. Docker không publish cổng DB; nginx publish 8080 và proxy `/api`.
 
-Seed 3 tin test (không phải tin truyền từ điện thoại):
+Seed 3 tin test (không phải tin truyền từ điện thoại), dùng batch đã ký lưu bền vững; chạy lại gửi đúng ID cũ:
 
 ```bash
-sudo docker compose cp scripts/seed_demo.py api:/tmp/seed_demo.py
-sudo docker compose exec api python /tmp/seed_demo.py --url http://127.0.0.1:8000
+python scripts/seed_demo.py --url http://localhost:8080
 ```
+
+Batch mặc định: `artifacts/private/demo-packets.json`, không commit. Muốn một buổi diễn tập mới, chọn `--state artifacts/private/buoi-moi.json`; giữ batch cũ để retry. Batch quá TTL chưa từng được server nhận sẽ bị từ chối, không tự sửa chữ ký/thời gian.
 
 `docker compose down` giữ DB; không dùng `down -v` khi muốn giữ dữ liệu. Schema v0.2 tương thích v0.1. AI đã lưu trên tin cũ không tự bị thay đổi.
 

@@ -17,3 +17,5 @@ artifacts/private/
 mobile/backups/
 field-evaluation.json
 *.jsonl
+
+.tools/
