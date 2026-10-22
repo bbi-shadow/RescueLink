@@ -8,7 +8,7 @@ Kết quả tài liệu cũ không được tính là bằng chứng phiên này
 |---|---|---|---|---|
 | ENV-01 Môi trường | Dependencies đúng khai báo, cấu hình riêng, không lộ bí mật | Cài theo requirements/lock; kiểm tra cấu hình và phiên bản | chưa kiểm tra | Python 3.14.4, Node 24.22.0; thiếu ensurepip |
 | API-01 Health/persistence | Health truy vấn DB; dữ liệu còn sau restart | Test và HTTP thật, khởi động lại | chưa kiểm tra | |
-| API-02 Auth | Operator/gateway tách quyền, token sai bị từ chối | Test token đúng/sai/chéo quyền | chưa kiểm tra | |
+| API-02 Auth | Operator/gateway tách quyền, token sai bị từ chối | Test token đúng/sai/chéo quyền | đạt | test_auth_boundaries và hồi quy token non-ASCII: PASS; full suite 40 passed/1 PG-only skipped |
 | API-03 Protocol | Kiểm schema, ECDSA P-256, hash, TTL, hop | Test dữ liệu hợp lệ và sửa đổi, hết hạn, vượt hop | chưa kiểm tra | |
 | API-04 Ingest | Dedup/retry bền vững, quota 30/khóa/giờ | Test duplicate, collision, quota và persistence | chưa kiểm tra | |
 | API-05 Truy vấn | Danh sách/phân trang/thống kê/CSV đúng | Test order, offset, stats và formula guard | chưa kiểm tra | |

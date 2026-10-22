@@ -30,3 +30,10 @@ Không có kết quả cũ nào được coi là PASS của phiên này. Chưa t
 - Dashboard npm ci/build PASS. AI train riêng /tmp/rescuelink-ai-validation: macro-F1 tổng hợp 0.7592838196286472, parity 270 mẫu.
 - Bộ kiểm thử đầu: 38 passed, 2 failed ở kiểm thử hồi quy mới: token non-ASCII gây TypeError trong hmac.compare_digest. Chức năng seed đạt độc lập; sửa auth tiếp theo.
 - Python dùng .tools/venv312/bin/python (3.12.15), cài đúng requirements. Flutter đang tải Dart.
+
+## Mốc API-02: token sai không gây lỗi server
+- Tái hiện 2 FAILED với header non-ASCII: hmac.compare_digest(str,str) ném TypeError.
+- Sửa so sánh UTF-8 bytes trong require_admin/require_gateway; vẫn constant-time và không thay đổi token đúng.
+- Bộ test sau sửa: 40 passed, 1 skipped (quota đồng thời PG riêng), 1 deprecation warning của Starlette/AnyIO.
+- Đã tạo d19eb1e cho DEMO-01. PostgreSQL suite đang được chuẩn bị trong /tmp/rescuelink của container, schema test độc lập không xóa dữ liệu.
+- Flutter cài từ stable chính thức: 3.47.7 / Dart 3.13.5; đang bootstrap scaffold theo script.
