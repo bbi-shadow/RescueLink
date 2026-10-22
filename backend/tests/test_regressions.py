@@ -10,4 +10,3 @@ from test_api import client
 def test_non_ascii_token_rejected(client, path, method, header):
     response = getattr(client, method)(path, headers={header.encode(): b'Bearer invalid-\xe9'})
     assert response.status_code == 401
-

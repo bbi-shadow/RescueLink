@@ -101,3 +101,7 @@ Không có kết quả cũ nào được coi là PASS của phiên này. Chưa t
 2. Chạy docs/DEVICE_ACCEPTANCE.md và FIELD_TEST.md: AND-02 GPS/quyền/SQLite/Keystore; AND-03 pairing/ACK/Nearby/TTL/hop/buffer/ưu tiên; AND-04 retry/mất mạng/nền/pin; E2E-01 A→B→C→backend→AI/dashboard→workflow/audit.
 3. Thu CREATED/STORED/RELAY_ACK/SERVER_RECEIVED cùng ID, CSV/audit, phiếu pin và restart. Chỉ cập nhật PASS khi có bằng chứng thực tế; sửa lỗi theo log nếu phát hiện.
 4. Không làm lại các phần đã đạt nếu không có thay đổi/nghi vấn mới. Không có cam kết chạy ngầm sau khi phiên kết thúc.
+
+## Kiểm tra Git cuối
+- Commit bàn giao:5c29acf. Kiểm diff toàn nhánh phát hiện dòng trống EOF dư ở test_regressions.py; đã bỏ (không đổi hành vi), chạy lại 2 auth regression tests PASS.
+- Các commit chỉ ở binh; main d16f57f; không push. Kiểm tra working tree và diff lần cuối sau commit vệ sinh.
