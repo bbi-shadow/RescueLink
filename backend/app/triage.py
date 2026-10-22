@@ -1,12 +1,17 @@
 """Research suggestion, always reviewed; does not alter a signed source claim."""
 import os
+import logging
 from functools import lru_cache
 from pathlib import Path
 from .ml import TextClassifier
 
 @lru_cache(maxsize=4)
 def classifier(path):
- return TextClassifier(path) if Path(path).exists() else None
+ try:
+  return TextClassifier(path)
+ except (OSError,ValueError,TypeError) as exc:
+  logging.getLogger(__name__).warning('Triage artifact unavailable (%s); using rules fallback',type(exc).__name__)
+  return None
 
 def rule_priority(text):
  text=text.lower()

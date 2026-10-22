@@ -65,3 +65,9 @@ Không có kết quả cũ nào được coi là PASS của phiên này. Chưa t
 ## Xác nhận browser tái lập
 - Đã đọc kết quả lượt chạy lại: 7 nhóm kiểm tra PASS, bao gồm network loss/recovery, 0 page errors. Report đã cập nhật tại artifacts/private/browser/report.json.
 - Fixture dùng time_ns, chạy lại giữ dữ liệu cũ và không bị nhập nhằng search. Đây là bằng chứng mạng thay cho ghi nhận sớm ở checkpoint trước.
+
+## AI fallback khi artifact hỏng
+- Tái hiện 4 FAILED: JSON hỏng/thiếu cấu trúc và chiều weights sai trước đây làm preview/ingest lỗi.
+- TextClassifier kiểm chiều feature/classes/weights hữu hạn/metadata; classifier bắt lỗi đọc/định dạng để dùng baseline, không log nội dung hay khóa.
+- Sau sửa: suite SQLite **47 passed, 1 PG-only skipped**; train/export lần cuối parity270 PASS. Kiểm artifact backend và AI giống byte.
+- scripts/verify_postgres.py chuẩn hóa chạy suite trên stack dev, schema test giữ lại, không in URL DB. Sẽ chạy tổng kiểm tra PG sau rebuild API.
