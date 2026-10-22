@@ -51,3 +51,8 @@ Không có kết quả cũ nào được coi là PASS của phiên này. Chưa t
 - PASS: token sai/đúng, trang1/2, tìm/lọc/rỗng, map pins/fit/heatmap, chi tiết, conflict thật từ operator thứ2 và lỗi còn sau polling, workflow/đội/priority/reason/audit, CSV download, preview model, đối chiếu DB nguồn không đổi. 0 page errors.
 - Bằng chứng: artifacts/private/browser/report.json, dashboard.png, dashboard.csv (gitignored); log /tmp/rescuelink-browser-checks.log.
 - Android: JDK21.0.12.1, SDK36/build-tools36, NDK28.2.13676358 cục bộ .tools. Analyze phát hiện value deprecated, đã dùng initialValue và sửa footer v0.2. Widget tests/build đang chạy.
+
+## Chốt WEB-02/03
+- Chromium chạy lại sau kiểm tra diff, bổ sung mất mạng/khôi phục: PASS; API thật, không mock response.
+- Kiểm thử nguồn giữ priority ban đầu trong DB sau operator chỉnh; audit đủ 6 events.
+- Dashboard build TS/Vite PASS và ảnh browser đã xem. Chuẩn bị commit UI trên binh.
