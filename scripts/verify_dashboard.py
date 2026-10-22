@@ -36,7 +36,8 @@ def main():
             response = api.post('/api/v1/sos', headers=upload, json=p)
             assert response.status_code == 201, response.status_code
             time.sleep(.25)
-        fixture = packet(priority=1, text='DIỄN TẬP: cần hỗ trợ kiểm thử giao diện', location_text='Điểm nghiệm thu trình duyệt')
+        fixture_place = f'Điểm nghiệm thu trình duyệt {time.time_ns()}'
+        fixture = packet(priority=1, text='DIỄN TẬP: cần hỗ trợ kiểm thử giao diện', location_text=fixture_place)
         response = api.post('/api/v1/sos', headers=upload, json=fixture)
         assert response.status_code == 201
         target = '/api/v1/sos/' + fixture['message_id']
@@ -64,7 +65,7 @@ def main():
             search = page.get_by_label('Tìm SOS')
             search.fill('không tồn tại zzzzzz')
             expect(page.get_by_role('heading', name='Chưa có yêu cầu')).to_be_visible()
-            search.fill('Điểm nghiệm thu trình duyệt')
+            search.fill(fixture_place)
             expect(page.locator('.sos-card')).to_have_count(1)
             page.get_by_label('Lọc trạng thái').select_option('RESOLVED')
             expect(page.locator('.sos-card')).to_have_count(0)

@@ -56,3 +56,12 @@ Không có kết quả cũ nào được coi là PASS của phiên này. Chưa t
 - Chromium chạy lại sau kiểm tra diff, bổ sung mất mạng/khôi phục: PASS; API thật, không mock response.
 - Kiểm thử nguồn giữ priority ban đầu trong DB sau operator chỉnh; audit đủ 6 events.
 - Dashboard build TS/Vite PASS và ảnh browser đã xem. Chuẩn bị commit UI trên binh.
+
+## Điều chỉnh bằng chứng chạy lại browser
+- Lượt đầu browser đầy đủ đã PASS, nhưng lượt thêm network dừng trước bước mạng: fixture trùng tên giữa các lần chạy, search trả 2 cards thay vì 1. Ghi “network PASS” ở mốc Chốt trước đó là sớm; chưa tính bằng chứng mạng cho tới khi chạy lại thành công.
+- Sửa script đặt địa điểm fixture theo time_ns, không xóa bản ghi cũ. Đang chạy lại.
+- Android build thực tế đã PASS: mobile/build/app/outputs/flutter-apk/app-debug.apk; flutter test 3 PASS; analyze No issues. adb devices -l trống, tiêu chí thực địa tiếp tục bị chặn.
+
+## Xác nhận browser tái lập
+- Đã đọc kết quả lượt chạy lại: 7 nhóm kiểm tra PASS, bao gồm network loss/recovery, 0 page errors. Report đã cập nhật tại artifacts/private/browser/report.json.
+- Fixture dùng time_ns, chạy lại giữ dữ liệu cũ và không bị nhập nhằng search. Đây là bằng chứng mạng thay cho ghi nhận sớm ở checkpoint trước.
