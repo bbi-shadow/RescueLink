@@ -71,3 +71,16 @@ Không có kết quả cũ nào được coi là PASS của phiên này. Chưa t
 - TextClassifier kiểm chiều feature/classes/weights hữu hạn/metadata; classifier bắt lỗi đọc/định dạng để dùng baseline, không log nội dung hay khóa.
 - Sau sửa: suite SQLite **47 passed, 1 PG-only skipped**; train/export lần cuối parity270 PASS. Kiểm artifact backend và AI giống byte.
 - scripts/verify_postgres.py chuẩn hóa chạy suite trên stack dev, schema test giữ lại, không in URL DB. Sẽ chạy tổng kiểm tra PG sau rebuild API.
+
+## Mốc AND-01: Android build đã kiểm chứng
+- Flutter3.47.7/Dart3.13.5; JDK21.0.12.1; AGP9.1.0; Gradle9.3.1; compileSdk36/target35/min26; NDK28.2.13676358. Giữ phiên bản template và overrides, không đổi framework.
+- Commit scaffold/wrapper và pubspec.lock; local.properties/keystore/cache/build vẫn gitignored.
+- Protocol.kt dùng Base64 chuẩn, P-256 đúng parameters, validation kiểu int/long, giới hạn trước chuyển Int, extra fields, accuracy/timestamp GPS. Đồng bộ android-overrides qua update_mobile.py có backup.
+- Tổng kiểm tra cuối: flutter analyze No issues; flutter test **3 PASS**; testDebugUnitTest **4 PASS/0 skipped/0 errors**; flutter build apk --debug **PASS**.
+- APK mobile/build/app/outputs/flutter-apk/app-debug.apk: 150974992 bytes; SHA256 c431debcf3999cfe1c8244faac0010160a5044fb67eeee0067ee5f4bb08fb45a. Không commit APK.
+- JVM chỉ kiểm chữ ký/hash/schema/TTL/hop, không chứng minh AndroidKeyStore/SQLite/Nearby/GPS. Widget tests giả MethodChannel chỉ kiểm UI/payload/lỗi.
+- adb devices -l trống; AND-02/03/04 và E2E-01 bị chặn thiết bị thật. Không tự báo 100%.
+- scripts/dev_env.sh đã source kiểm tra Python/Flutter/Java; dùng tools riêng workspace, không yêu cầu sudo hệ thống.
+- Sau rebuild API mới: verify_postgres.py **48 PASS**; suite SQLite cuối **47 PASS/1 PG-only skipped**; dashboard TS/Vite build PASS; compileall PASS; health 3 dịch vụ healthy; seed3 retry vẫn duplicate=true.
+
+- Đã thêm docs/DEVICE_ACCEPTANCE.md: phiếu chưa thử, ánh xạ đủ AND-02/03/04/E2E-01, yêu cầu ID/log/video/count và đo pin; không có kết quả giả.
