@@ -1,23 +1,41 @@
-# Phạm vi kiểm tra v0.2 — 2026-10-07
+# Kiểm chứng RescueLink — Ubuntu 2026-10-22
 
-## Đã chạy trên môi trường tạo mã
+Đây là kết quả chạy trong phiên hiện tại; không lấy PASS từ tài liệu 2026-10-07.
+Chi tiết tiêu chí trong `../ACCEPTANCE.md`, checkpoint/lệnh trong `../PROGRESS.md`.
 
-- **37 passed**: API bằng SQLite/TestClient (28 tests gồm tham số hóa), simulator (7), chọn cấu hình Android AGP8/9 (2).
-- Kiểm chứng chữ ký, sửa hash/body/signature, TTL/hop, tọa độ/schema, trùng/collision, persistence, workflow/conflict, request size, token boundary; API preview/priority/audit/stats/CSV formula guard; quota theo thời điểm nhận và duplicate exemption.
-- Simulator: store/carry/forward, TTL/hop, dedup, token conservation, one-token wait, bounded buffer, priority/bandwidth, không divide-zero.
-- `npm run build` **PASS**: TypeScript và Vite; không phải UI interaction test. Bundle MapLibre >500KB có warning, không chặn build.
-- Python compileall **PASS**.
-- HTTP smoke thật qua uvicorn/localhost với SQLite: health version0.2, model preview P1 và stats **PASS**.
-- Train và export NLP **PASS**, 270 mẫu JSON inference khớp sklearn atol1e-9, group không giao nhau; macro-F1/recall/classification report trong EVALUATION.
-- 60 simulation runs (3 quy mô × 10 seeds × 2 algorithms), raw CSV/JSON kèm.
+| Lớp kiểm chứng | Bằng chứng thực tế |
+|---|---|
+| Python SQLite | 47 passed, 1 test PostgreSQL-only skipped; log /tmp/rescuelink-python-final.log |
+| PostgreSQL16 | 48 passed qua scripts/verify_postgres.py; /tmp/rescuelink-postgres-final.log |
+| Quota/dedup đồng thời | 40 ingest/8 workers:30 tạo/10 quota;12 retry: duplicate, không thêm audit |
+| HTTP/Docker | nginx→API→PostgreSQL; health ok;3 dịch vụ healthy; seed retry3 duplicate sau recreate |
+| Dashboard build | tsc/Vite PASS; /tmp/rescuelink-dashboard-final.log; warning bundle lớn |
+| Chromium | auth/paging/search/filter/empty/map/heatmap/detail/conflict/workflow/priority/audit/CSV/AI/network;0 page errors |
+| AI | Train162/validation54/test54; parity270; macro-F1 tổng hợp0.7592838196286472; fallback khi file hỏng được test |
+| Simulator | 7 test trong Python suite; nodes30/seeds10 chạy2 lần, runs.csv trùng |
+| Flutter | 3.47.7/Dart3.13.5; pub get PASS; analyze No issues;3 widget tests PASS |
+| Kotlin | 4 JVM crypto/schema/hash/TTL/hop tests PASS, không dùng test radio giả |
+| APK | Gradle9.3.1/AGP9.1/JDK21/SDK36/NDK28.2 build debug PASS |
 
-Python3.12, Node24.19.0, backend dependency pins trong requirements, sklearn1.7.2, numpy2.2.6. CI mô tả Python3.12/Node22; chưa chứng minh CI được chạy ở GitHub.
+Ảnh, report và CSV browser: `artifacts/private/browser/` (từ gốc repo, không commit).
+AI output kiểm chứng: `/tmp/rescuelink-ai-validation-final/`.
+Simulator: `/tmp/rescuelink-sim-a/`, `/tmp/rescuelink-sim-b/`.
+APK và SHA256 trong README; log APK cuối `/tmp/rescuelink-apk-final.log`.
+Log /tmp có thể mất sau reboot; source kiểm thử và checkpoint được commit.
 
-## Còn phải xác minh trên máy nhóm
+## Bị chặn
 
-- Docker Compose và PostgreSQL integration v0.2: không có daemon/binary trong môi trường tạo. PostgreSQL advisory-lock quota chưa có integration test ở đây.
-- Dashboard thao tác browser/visual/accessibility: chưa chạy; build pass không chứng minh giao diện mọi trình duyệt.
-- Flutter analyze, Gradle/NDK compile, APK/install v0.2: chưa chạy, không có APK đã xác minh kèm. Lần trước cài Flutter tại môi trường tạo bị automatic approval review chặn truy cập metadata nội bộ, nên không thử vượt chặn đó. Dùng Flutter/Android Studio hiện có trên Windows của nhóm theo START_HERE.
-- P2P thật nhiều điện thoại, API upload từ Android v0.2, foreground Redmi, GPS, pin, throughput/delay radio; chạy FIELD_TEST và điền CSV.
+`adb devices -l` có danh sách trống. Chưa thử GPS, quyền/Keystore/SQLite thật,
+Nearby/so mã/ACK/relay nhiều điện thoại, gateway từ Android, pin/chạy nền và
+E2E A→B→C→dashboard. Xem `DEVICE_ACCEPTANCE.md`, `FIELD_TEST.md`.
+Không lấy build/unit tests/simulator làm PASS của các tiêu chí này.
 
-Chỉ ghi phần đã chạy là đã kiểm chứng. Các chức năng Android có mã nguồn và kiểm tra cấu hình Python, chưa được xác nhận hoạt động trên thiết bị. Có bug/lỗi mới khi nhóm chạy thì sửa theo log, không đặt điểm hoặc tỷ lệ hoàn thiện giả.
+## Giới hạn kết quả
+
+- Browser chạy Chromium headless với WebGL phần mềm, không đại diện mọi trình duyệt/GPU.
+- Widget tests giả MethodChannel chỉ kiểm hợp đồng Flutter UI. JVM tests không chạy Android framework/database/radio.
+- `flutter doctor` còn cảnh báo Linux desktop/Chrome hệ thống và giấy phép SDK không dùng; các gói cần build Android đã cài, APK build thật PASS. Không đổi target sang Linux/Web.
+- Test PostgreSQL dùng schema mới riêng cho từng test, giữ lại schema. Không drop/truncate DB hay xóa volume. SQLite restart test và recreate API thật đều giữ dữ liệu.
+- AI/simulator dùng dữ liệu tổng hợp, không khẳng định độ tin cậy cứu hộ/radio/pin thật.
+- Warning Starlette/AnyIO, Gradle deprecated và bundle Vite được ghi nhận, không tắt test để che.
+- CI GitHub, push/merge/release/deploy công khai không được thực hiện.

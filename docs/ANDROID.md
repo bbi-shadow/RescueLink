@@ -1,5 +1,7 @@
 # Chạy Flutter/Android
 
+Đã kiểm chứng build debug trên Ubuntu 2026-10-22: Flutter3.47.7, JDK21, AGP9.1/Gradle9.3.1, SDK36/NDK28.2.13676358; analyze và3 widget/4 JVM tests đạt. Chưa có Android trong adb để thử thiết bị. Xem `DEVICE_ACCEPTANCE.md`.
+
 ## Chuẩn bị
 
 - Flutter SDK trong PATH, Android Studio + Android SDK; dùng JDK được Flutter/Android Studio hỗ trợ.
@@ -20,7 +22,7 @@ Xem và chấp nhận giấy phép Android nếu đồng ý. `flutter doctor` c�
 Tại thư mục gốc `rescue-link`:
 
 ```bash
-python3 scripts/bootstrap_mobile.py
+source scripts/dev_env.sh
 cd mobile
 flutter analyze
 flutter run -d MA_THIET_BI
@@ -28,9 +30,9 @@ flutter run -d MA_THIET_BI
 
 Windows dùng `python scripts/bootstrap_mobile.py`. Đừng chạy app với target Windows/Web; MethodChannel của bản này chỉ có Android.
 
-`flutter create` tạo project `vn.edu.rescuelink.rescue_link`. Bootstrap chép `android-overrides/app` vào `android/app`; các phần Gradle settings/root/wrapper theo template Flutter.
+`flutter create` tạo project `vn.edu.rescuelink.rescue_link`. Scaffold hiện đã có trong Git; chỉ chạy bootstrap nếu thiếu thư mục Android. Bootstrap chép `android-overrides/app` vào `android/app`; các phần Gradle settings/root/wrapper theo template Flutter.
 
-Nếu cần chép cập nhật sau khi đã tạo project, so sánh file rồi chép có chọn lọc. Không xóa thư mục Android đã sửa mà chưa có bản sao.
+Khi cập nhật tùy chỉnh: sửa `android-overrides/app` rồi chạy `python scripts/update_mobile.py` từ gốc. Script backup app cũ và giữ wrapper/settings. Không xóa thư mục Android để sửa lỗi.
 
 ## Thử hai máy A–B
 
@@ -55,7 +57,7 @@ Không cần Internet lúc tạo khóa, ký, lưu hoặc truyền P2P. App và G
 
 ## Địa chỉ server
 
-- Backend chạy trong Docker trên laptop: điện thoại dùng `http://IP_LAPTOP:8080`.
+- Backend chạy trong Docker trên laptop: điện thoại dùng `http://IP_LAPTOP:18080`.
 - `localhost` trên điện thoại là chính điện thoại, không phải laptop.
 - Nếu server ở Ubuntu VM: ưu tiên Bridged networking để điện thoại và VM cùng LAN. Kiểm tra `hostname -I` trong VM và mở URL `/api/health` trên trình duyệt điện thoại.
 - Wi-Fi có AP/client isolation có thể chặn đường LAN; kiểm tra ở mạng thử nghiệm khác nếu cần.

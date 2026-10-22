@@ -84,3 +84,20 @@ Không có kết quả cũ nào được coi là PASS của phiên này. Chưa t
 - Sau rebuild API mới: verify_postgres.py **48 PASS**; suite SQLite cuối **47 PASS/1 PG-only skipped**; dashboard TS/Vite build PASS; compileall PASS; health 3 dịch vụ healthy; seed3 retry vẫn duplicate=true.
 
 - Đã thêm docs/DEVICE_ACCEPTANCE.md: phiếu chưa thử, ánh xạ đủ AND-02/03/04/E2E-01, yêu cầu ID/log/video/count và đo pin; không có kết quả giả.
+
+## Bàn giao / checkpoint cuối 2026-10-22
+- README, docs/START_HERE.md, ANDROID.md, VERIFICATION.md, ai/README.md phản ánh đúng runtime, lệnh và giới hạn hiện tại. Liên kết local README đã kiểm tra tồn tại.
+- scripts/verify_postgres.py chạy được:48 PASS. README có lệnh SQLite, PG, Chromium, AI/simulator, Flutter/JVM/APK và cách chạy/dừng.
+- Docker restart riêng db/api/dashboard: so tổng số và SHA256 đầy đủ rows trước/sau; chi tiết /tmp/rescuelink-restart-check.log. Giữ volume và mọi dữ liệu.
+- Giữ CRLF của wrapper Windows khi checkout qua .gitattributes; chuẩn hóa blob Git LF, không đổi lệnh wrapper.
+- ACCEPTANCE.md:18 đạt,4 bị chặn thiết bị,0 lỗi,0 chưa kiểm tra. Không nghiệm thu100%.
+- Dịch vụ đang chạy: rescuelink-dev db/api/dashboard, web http://localhost:18080. Dừng: DASHBOARD_PORT=18080 docker compose -p rescuelink-dev stop; chạy lại up -d, không xóa volume.
+- APK cuối và checksum ở README/DEVICE_ACCEPTANCE; không commit build. .env mode0600, ignored; SDK/JDK/Python/cache/artifacts riêng ignored.
+- Git chỉ commit trên binh; main vẫn d16f57f. Không push/merge/force/amend/reset/stash/xóa lịch sử. Giữ remote có sẵn, không thay đổi cấu hình remote.
+- Commits đã tạo: d19eb1e seed; e0fe0a8 auth; 2e4ad33 PG/health; 4314f3d UI; 39e5e20 browser repeatability; 28f5938 AI fallback; 13bf3b3 Android. Commit bàn giao tiếp theo chứa tài liệu/script tái lập và normalize wrapper.
+
+## Công việc tiếp theo cần điều kiện bên ngoài
+1. Kết nối và cho phép thử ít nhất3 Android8+ có Google Play services; adb hiện không có thiết bị. Không cần tài khoản/API trả phí.
+2. Chạy docs/DEVICE_ACCEPTANCE.md và FIELD_TEST.md: AND-02 GPS/quyền/SQLite/Keystore; AND-03 pairing/ACK/Nearby/TTL/hop/buffer/ưu tiên; AND-04 retry/mất mạng/nền/pin; E2E-01 A→B→C→backend→AI/dashboard→workflow/audit.
+3. Thu CREATED/STORED/RELAY_ACK/SERVER_RECEIVED cùng ID, CSV/audit, phiếu pin và restart. Chỉ cập nhật PASS khi có bằng chứng thực tế; sửa lỗi theo log nếu phát hiện.
+4. Không làm lại các phần đã đạt nếu không có thay đổi/nghi vấn mới. Không có cam kết chạy ngầm sau khi phiên kết thúc.
