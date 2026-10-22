@@ -35,9 +35,9 @@ def packet(**overrides):
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
+def client(tmp_path, monkeypatch, test_database_url):
     monkeypatch.setenv("TRIAGE_MODEL", str(tmp_path / "missing.json"))
-    with TestClient(create_app(f"sqlite:///{tmp_path}/test.db", ADMIN, GATEWAY)) as c:
+    with TestClient(create_app(test_database_url, ADMIN, GATEWAY)) as c:
         yield c
 
 

@@ -37,3 +37,17 @@ Không có kết quả cũ nào được coi là PASS của phiên này. Chưa t
 - Bộ test sau sửa: 40 passed, 1 skipped (quota đồng thời PG riêng), 1 deprecation warning của Starlette/AnyIO.
 - Đã tạo d19eb1e cho DEMO-01. PostgreSQL suite đang được chuẩn bị trong /tmp/rescuelink của container, schema test độc lập không xóa dữ liệu.
 - Flutter cài từ stable chính thức: 3.47.7 / Dart 3.13.5; đang bootstrap scaffold theo script.
+
+## Mốc OPS-01 và API: PostgreSQL thật
+- Thêm fixture RESCUELINK_TEST_DATABASE_URL, mỗi test tạo schema test_<uuid> riêng và giữ lại; không drop/truncate dữ liệu.
+- backend/tests/test_postgres.py kiểm tra quota với 40 ingest/8 workers và 12 retry; test_queries.py kiểm paging, stats và khóa priority khi RESOLVED.
+- Suite trong container API, PostgreSQL 16: **43 passed**, 1 warning AnyIO deprecated; SQLite **42 passed, 1 PG-only skipped**.
+- compose.yaml thêm health API (truy vấn DB) và dashboard (qua nginx), chờ API healthy. Cả 3 healthy tại 18080; dữ liệu còn sau recreate.
+- SIM: hai lần nodes30/seeds10, CSV giống nhau. AI train/export chạy riêng đạt parity270, macro-F1 tổng hợp0.7592838196286472, không suy diễn thực địa.
+
+## Mốc WEB-02/03: browser thật
+- Sửa refresh bỏ response cũ khác token/trang; logout xóa state; tách lỗi thao tác khỏi polling; hiển thị thành công/loading và lỗi tải audit; audit hiển thị lý do/đội.
+- scripts/verify_dashboard.py chạy Chromium với API/PostgreSQL thật, không route mock. Tạo fixture diễn tập để có >100 tin.
+- PASS: token sai/đúng, trang1/2, tìm/lọc/rỗng, map pins/fit/heatmap, chi tiết, conflict thật từ operator thứ2 và lỗi còn sau polling, workflow/đội/priority/reason/audit, CSV download, preview model, đối chiếu DB nguồn không đổi. 0 page errors.
+- Bằng chứng: artifacts/private/browser/report.json, dashboard.png, dashboard.csv (gitignored); log /tmp/rescuelink-browser-checks.log.
+- Android: JDK21.0.12.1, SDK36/build-tools36, NDK28.2.13676358 cục bộ .tools. Analyze phát hiện value deprecated, đã dùng initialValue và sửa footer v0.2. Widget tests/build đang chạy.
