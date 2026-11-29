@@ -6,7 +6,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel,Field,ConfigDict
 from sqlalchemy import select,update,func
 from .database import Incident,AuditEvent
-from .triage import suggest
+from .triage import suggest,model_info
 class TriageInput(BaseModel):
  model_config=ConfigDict(extra='forbid')
  text:str=Field(min_length=3,max_length=1000)
@@ -19,12 +19,15 @@ class PriorityUpdate(BaseModel):
  reason:str=Field(min_length=3,max_length=250)
 def build_router(session,require_admin,view):
  router=APIRouter(prefix='/api/v1',dependencies=[Depends(require_admin)])
+ @router.get('/triage/info')
+ def triage_info():
+  return model_info()
  @router.post('/triage/preview')
  def preview(data:TriageInput):
   if not data.text.strip():raise HTTPException(422,'Nội dung trống')
   return suggest(SimpleNamespace(**data.model_dump()))
  @router.patch('/sos/{message_id}/priority')
- def adjust(message_id:str,data:PriorityUpdate,db=Depends(session)):
+ def adjust(message_id:str,data:PriorityUpdate,actor=Depends(require_admin),db=Depends(session)):
   row=db.get(Incident,message_id)
   if not row:raise HTTPException(404,'Không tìm thấy SOS')
   if row.status=='RESOLVED':raise HTTPException(422,'SOS đã hoàn tất')
@@ -32,7 +35,7 @@ def build_router(session,require_admin,view):
   old=row.priority
   r=db.execute(update(Incident).where(Incident.message_id==message_id,Incident.version==data.version).values(priority=data.priority,version=data.version+1).execution_options(synchronize_session=False))
   if r.rowcount!=1:db.rollback();raise HTTPException(409,'Xung đột cập nhật')
-  db.add(AuditEvent(message_id=message_id,event='PRIORITY_CHANGED',details=json.dumps({'from':old,'to':data.priority,'reason':data.reason.strip()},ensure_ascii=False),at_ms=int(time.time()*1000)))
+  db.add(AuditEvent(message_id=message_id,event='PRIORITY_CHANGED',details=json.dumps({'from':old,'to':data.priority,'reason':data.reason.strip(),'actor':actor['username']},ensure_ascii=False),at_ms=int(time.time()*1000)))
   db.commit();db.expire_all();return view(db.get(Incident,message_id))
  @router.get('/stats')
  def stats(db=Depends(session)):

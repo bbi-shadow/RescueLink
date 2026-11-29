@@ -39,3 +39,11 @@ Không lấy build/unit tests/simulator làm PASS của các tiêu chí này.
 - AI/simulator dùng dữ liệu tổng hợp, không khẳng định độ tin cậy cứu hộ/radio/pin thật.
 - Warning Starlette/AnyIO, Gradle deprecated và bundle Vite được ghi nhận, không tắt test để che.
 - CI GitHub, push/merge/release/deploy công khai không được thực hiện.
+
+## Cập nhật 2026-11-29
+
+- Backend SQLite: **51 passed, 1 PostgreSQL-only skipped**. PostgreSQL16 trong `rescuelink-dev`, schema kiểm thử riêng: **52 passed**; bao gồm app-user registration/login/device binding, cách ly lịch sử SOS theo tài khoản và tìm/lọc trước phân trang.
+- Dashboard TypeScript/Vite build PASS; Docker API rebuild PASS; APK debug build PASS; chưa cài/chạy APK trên Android thật trong lượt này. PostgreSQL volume được giữ nguyên.
+- Flutter analyze PASS, widget tests **4 passed**; Kotlin JVM protocol **5 passed**. Dashboard account flow chưa chạy trong Chromium vì tài khoản cần do chủ dự án bootstrap; Playwright acceptance script đã cập nhật để đăng nhập bằng tài khoản, không còn dùng ADMIN_TOKEN.
+- ADB chỉ phát hiện Linux, không có Android thật. Android Nearby/GPS/persistence/upload/pin/E2E vẫn chưa được kiểm thử trong lượt này. Kotlin JVM tests và APK debug build đã chạy thành công trong lượt này; chưa cài APK lên thiết bị.
+- Cảnh báo còn lại: Vite JS bundle >500KB; Starlette/AnyIO deprecation. Không chạy seed, không tạo tài khoản, không commit/push.

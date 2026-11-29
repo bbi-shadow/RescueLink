@@ -21,6 +21,7 @@ class SOSBody(BaseModel):
     protocol_version: Literal[1]
     incident_id: str
     origin_key_id: str = Field(pattern=r"^[a-f0-9]{64}$")
+    sender_account_id: str | None = Field(default=None, min_length=36, max_length=36)
     created_at_ms: int
     expires_at_ms: int
     priority: int = Field(ge=1, le=3)
@@ -38,6 +39,8 @@ class SOSBody(BaseModel):
     @model_validator(mode="after")
     def check_fields(self):
         UUID(self.incident_id)
+        if self.sender_account_id is not None:
+            UUID(self.sender_account_id)
         if not self.text.strip() or not self.location_text.strip():
             raise ValueError("Text and location cannot be blank")
         if (self.latitude is None) != (self.longitude is None):

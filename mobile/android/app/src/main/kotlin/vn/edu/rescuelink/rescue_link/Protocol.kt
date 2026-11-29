@@ -51,6 +51,7 @@ object Protocol {
             .put("location_text", input.getString("location_text").trim())
             .put("people_count", input.getInt("people_count"))
             .put("needs", input.getJSONArray("needs")).put("is_drill", true)
+        if (input.has("sender_account_id") && !input.isNull("sender_account_id")) body.put("sender_account_id", input.getString("sender_account_id"))
         for (field in listOf("latitude", "longitude", "accuracy_m", "location_captured_at_ms")) {
             if (input.has(field) && !input.isNull(field)) body.put(field, input.get(field))
         }
@@ -89,7 +90,7 @@ object Protocol {
     }
     private fun validateBody(body: JSONObject, now: Long, checkExpiry: Boolean) {
         val required = setOf("protocol_version", "incident_id", "origin_key_id", "created_at_ms", "expires_at_ms", "priority", "hop_limit", "text", "location_text", "people_count", "needs", "is_drill")
-        val optional = setOf("latitude", "longitude", "accuracy_m", "location_captured_at_ms")
+        val optional = setOf("latitude", "longitude", "accuracy_m", "location_captured_at_ms", "sender_account_id")
         val fields = body.keys().asSequence().toSet()
         require(fields.containsAll(required) && (fields - required - optional).isEmpty()) { "Schema SOS không hợp lệ" }
         for (field in listOf("protocol_version", "created_at_ms", "expires_at_ms", "priority", "hop_limit", "people_count")) {
@@ -99,6 +100,7 @@ object Protocol {
         require(body.getString("origin_key_id").matches(Regex("[a-f0-9]{64}")))
         require(body.getLong("protocol_version") == 1L && body.get("is_drill") == true) { "Chỉ nhận dữ liệu diễn tập" }
         UUID.fromString(body.getString("incident_id"))
+        if (body.has("sender_account_id") && !body.isNull("sender_account_id")) UUID.fromString(body.getString("sender_account_id"))
         require(body.getLong("priority") in 1L..3L && body.getLong("hop_limit") in 1L..8L)
         require(body.getLong("people_count") in 1L..1000L)
         require(body.getString("text").trim().length in 3..1000)

@@ -1,9 +1,18 @@
 # Phiếu nghiệm thu thiết bị — chưa thực hiện
 
-Trạng thái 2026-10-22: **bị chặn**, `adb devices -l` không có Android.
+Trạng thái 2026-11-28: Xiaomi 2201117TG kết nối ADB và đã cài APK; chỉ kiểm tra mở app và health gateway. Các bài radio/GPS/E2E vẫn chưa thực hiện; cần 3 Android.
 Không điền PASS từ APK, JVM, widget tests hoặc simulator.
 APK đã build: `mobile/build/app/outputs/flutter-apk/app-debug.apk`.
-SHA256: `c431debcf3999cfe1c8244faac0010160a5044fb67eeee0067ee5f4bb08fb45a`.
+SHA256 APK mới build ngày 2026-11-28: `deee82d929a730f6f9c09048dd8a2086c48ea1b78b99e0a6b687dcf678d5f4d0`.
+
+## Kết quả kết nối 2026-11-28
+
+- Thiết bị: Xiaomi 2201117TG, Android package `vn.edu.rescuelink.rescue_link`, version `0.2.0` / code `2`.
+- Cài cập nhật bằng `adb install -r`: Success; app mở và hiển thị màn hình chính.
+- Điện thoại ping được VM `192.168.1.54`; trong app, **Kiểm tra máy chủ** trả `Kết nối máy chủ OK · v0.2.0 · DRILL_ONLY`.
+- Quyền vị trí đã được cấp; **Lấy vị trí GPS** trả tọa độ với sai số hiển thị 100 m. Không ghi lại tọa độ vì là vị trí thiết bị.
+- Khi quan sát phiên app sau đó, hộp tin có một SOS đang lưu cục bộ. Nội dung/ID không được ghi lại; không xác định ai tạo và không dùng làm kết quả nghiệm thu có kiểm soát. Chưa xác nhận SQLite sau restart, upload, Nearby, pin hoặc A→B→C.
+- Lần tiếp tục 2026-11-28: ADB không thấy thiết bị, nên không restart app và không đọc/đụng vào dữ liệu trên điện thoại.
 
 ## Chuẩn bị
 

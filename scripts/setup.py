@@ -14,5 +14,5 @@ else:
         "DASHBOARD_PORT=8080", "",
     ]), encoding="utf-8")
     path.chmod(0o600)
-    print("Đã tạo .env. ADMIN_TOKEN dùng đăng nhập web; DRILL_KEY chỉ nhập trên gateway.")
+    print("Đã tạo .env. ADMIN_TOKEN chỉ dùng khởi tạo tài khoản admin lần đầu; DRILL_KEY chỉ nhập trên gateway.")
     print("Tiếp theo: docker compose up -d --build")

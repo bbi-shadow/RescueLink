@@ -44,13 +44,30 @@ class MainActivity : FlutterActivity() {
                     state.put("messages", LocalStore.get(this).listing()).toString()
                 }
                 "createSOS" -> background(result) {
-                    val packet = Protocol.create(JSONObject(call.arguments as String))
+                    val input = JSONObject(call.arguments as String)
+                    val user = AppAuth.current(this) ?: error("Phiên đăng nhập đã hết hạn; đăng nhập lại")
+                    input.put("sender_account_id", user.getString("user_id"))
+                    val packet = Protocol.create(input)
                     LocalStore.get(this).save(packet, true)
                     RuntimeState.log("CREATED ${packet.getString("message_id")}")
                     packet.getString("message_id")
                 }
+                "accountState" -> {
+                    val user = AppAuth.current(this)
+                    result.success(user?.let { mapOf("user_id" to it.getString("user_id"), "username" to it.getString("username"), "expires_at" to it.getLong("expires_at")) })
+                }
+                "myRequests" -> background(result) { AppAuth.requests(this, call.argument<Int>("offset") ?: 0).toString() }
+                "registerAccount", "loginAccount" -> background(result) {
+                    val username = call.argument<String>("username") ?: error("Nhập tên đăng nhập")
+                    val password = call.argument<String>("password") ?: error("Nhập mật khẩu")
+                    val user = if (call.method == "registerAccount") AppAuth.register(this, username, password)
+                        else AppAuth.login(this, username, password)
+                    mapOf("user_id" to user.getString("user_id"), "username" to user.getString("username"), "expires_at" to user.getLong("expires_at"))
+                }
+                "logoutAccount" -> { AppAuth.logout(this); result.success(true) }
                 "exportMeasurements" -> background(result) { RuntimeState.exportMeasurements() }
                 "sync" -> background(result) { Gateway.sync(this, force = true) }
+                "checkGateway" -> background(result) { Gateway.check(this) }
                 "getSettings" -> {
                     val prefs = getSharedPreferences("gateway", Context.MODE_PRIVATE)
                     result.success(mapOf("base_url" to prefs.getString("base_url", ""), "drill_key" to prefs.getString("drill_key", "")))
@@ -62,9 +79,19 @@ class MainActivity : FlutterActivity() {
                         if (url.isNotEmpty()) {
                             val uri = URI(url)
                             require(uri.scheme in listOf("http", "https") && !uri.host.isNullOrBlank() && uri.userInfo == null && uri.query == null && uri.fragment == null && uri.path in listOf("", "/")) { "Nhập URL gốc, ví dụ http://192.168.1.10:8080" }
-                            require(key.length >= 24) { "DRILL_KEY ít nhất 24 ký tự" }
+                            if (key.isNotEmpty()) require(key.length >= 24) { "DRILL_KEY ít nhất 24 ký tự" }
                         }
                         getSharedPreferences("gateway", Context.MODE_PRIVATE).edit().putString("base_url", url).putString("drill_key", key).apply()
+                        result.success(true)
+                    } catch (e: Exception) { result.error("SETTINGS", e.message, null) }
+                }
+                "saveAuthServer" -> {
+                    try {
+                        val url = call.argument<String>("base_url")!!.trim().trimEnd('/')
+                        require(url.isNotEmpty()) { "Nhập URL máy chủ để đăng nhập" }
+                        val uri = URI(url)
+                        require(uri.scheme in listOf("http", "https") && !uri.host.isNullOrBlank() && uri.userInfo == null && uri.query == null && uri.fragment == null && uri.path in listOf("", "/")) { "Nhập URL gốc, ví dụ http://192.168.1.10:8080" }
+                        getSharedPreferences("gateway", Context.MODE_PRIVATE).edit().putString("base_url", url).apply()
                         result.success(true)
                     } catch (e: Exception) { result.error("SETTINGS", e.message, null) }
                 }

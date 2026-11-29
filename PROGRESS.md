@@ -1,5 +1,37 @@
 # Checkpoint RescueLink
 
+## 2026-11-29 — APP REQUEST TRACKING-01
+
+- Thêm `GET /api/v1/auth/app/requests`: bearer app-user, phân trang giới hạn, chỉ trả SOS có `sender_account_id` trùng user; gồm trạng thái điều phối, đội phụ trách, ưu tiên, vị trí và thời điểm nhận.
+- Tab **Tài khoản** hiển thị/làm mới trạng thái tiếp nhận, xác minh, phân công, hoàn tất. SOS khách/ngoại tuyến chưa đồng bộ không hiện trong lịch sử máy chủ.
+- Kiểm tra: SQLite **51 passed, 1 skipped**; PostgreSQL **52 passed**; Flutter analyze PASS, widget **4 passed**; Kotlin JVM **5 passed**; APK debug build PASS; `git diff --check` PASS.
+- Rebuild riêng API `rescuelink-dev`; chưa chạy trên điện thoại thật, không tạo tài khoản/SOS, giữ nguyên volume database.
+- APK SHA-256: `6db94a168e6af0f2a33f3113a34f425729ca71268d0785dcd19a4c758f3af9a3`.
+
+## 2026-11-29 — APP LOGIN GATE + LAUNCHER ICON
+
+- Khóa giao diện SOS khi chưa có phiên app-user hợp lệ; đăng nhập/đăng ký là bước đầu tiên và nhận URL API ngay trên màn hình. Logout/hết hạn đưa về gate; native core từ chối tạo SOS nếu phiên hết hạn.
+- Thay launcher icon Flutter bằng icon adaptive RescueLink: ghim vị trí nền xanh đậm, dấu cứu trợ màu đỏ.
+- Flutter analyze/widget **4 PASS**, Kotlin JVM **5 PASS**, APK debug build PASS. Cài và mở trên Xiaomi 2201117TG qua ADB; session có sẵn được giữ khi `install -r`, không đăng ký tài khoản hoặc gửi SOS.
+- APK SHA-256: `087c0188e123df23619382521bea0349c6a0820332df3135d4a0cf549c201e0b`.
+
+## 2026-11-29 — APP USER AUTH-02
+
+- Thêm đăng ký/đăng nhập cho người gửi Android, PBKDF2 trên API, phiên 8 giờ mã hóa AES-GCM bằng Android Keystore; khóa ký thiết bị liên kết với tài khoản. SOS ngoại tuyến/khách vẫn được tạo; account ID chỉ gắn khi có phiên hợp lệ và được ký trong envelope.
+- Server từ chối SOS có account ID nếu cặp account/device key chưa liên kết. Bổ sung tab tài khoản, logout, hướng dẫn Android và acceptance.
+- Kiểm tra: SQLite **51 passed, 1 PostgreSQL-only skip**; PostgreSQL16 **52 passed** trong schema riêng; Flutter analyze PASS, widget **4 passed**; Kotlin JVM protocol **5 passed**; `git diff --check` PASS.
+- Chưa thử đăng ký trên điện thoại thật, browser dashboard account flow hoặc Nearby/E2E; ADB không có Android. Không tạo tài khoản/dữ liệu trong DB chính.
+- Hoàn tất rebuild API/dashboard trong `rescuelink-dev`; `db`, `api`, `dashboard` healthy và `/api/health` trả `ok`, `0.2.0`, `DRILL_ONLY`. PostgreSQL volume được giữ nguyên.
+- `flutter build apk --debug` PASS: `mobile/build/app/outputs/flutter-apk/app-debug.apk` (SHA-256 `07b1408934d7e87d157bf89a7b379d5fa4496ed2b3113ee6ba9a44c4cf7f540a`). Chưa cài/chạy APK trên thiết bị trong lượt này; ADB hiện không có thiết bị.
+
+## 2026-11-29 — DEMO AUTH-01
+
+- Thêm tài khoản dashboard admin/operator: bootstrap admin một lần bằng `ADMIN_TOKEN`, PBKDF2 password hashes, HMAC bearer session 8 giờ; sau bootstrap token setup không còn quyền API dashboard. Admin tạo tài khoản điều phối; audit ghi tên actor.
+- Thêm đăng nhập/khởi tạo admin và quản lý tài khoản vào dashboard; tự đăng xuất khi API trả 401. Cập nhật hướng dẫn vận hành/demo/ngày thi.
+- Bổ sung tìm kiếm nội dung/địa điểm và lọc trạng thái toàn bộ dữ liệu trước phân trang.
+- Kiểm tra: SQLite suite **50 passed, 1 PostgreSQL-only skip**; PostgreSQL16 suite **51 passed** trong schema test cô lập; test API riêng **24 passed**; dashboard TypeScript/Vite và Compose image build PASS (bundle >500KB warning); Flutter analyze PASS; widget **3 passed**; `git diff --check` PASS.
+- Rebuild/restart chỉ API/dashboard của project dev `rescuelink-dev`; `db`, `api`, `dashboard` đều healthy; HTTP health trả `DRILL_ONLY`. Named DB volume giữ nguyên. Không chạy seed hoặc browser account flow vì cần tài khoản do chủ dự án khởi tạo. ADB chỉ thấy Linux; không có Android thật. Gradle JVM test bắt đầu nhưng không hoàn tất trong thời gian lượt này.
+
 ## Mục tiêu và ràng buộc
 Hoàn thiện MVP theo ACCEPTANCE.md; giữ Flutter/Kotlin, FastAPI/Python, React, AI và simulator hiện có.
 Chỉ làm việc/commit trên `binh`, không push/merge/main, không xóa dữ liệu/volume, không công bố.
@@ -105,3 +137,36 @@ Không có kết quả cũ nào được coi là PASS của phiên này. Chưa t
 ## Kiểm tra Git cuối
 - Commit bàn giao:5c29acf. Kiểm diff toàn nhánh phát hiện dòng trống EOF dư ở test_regressions.py; đã bỏ (không đổi hành vi), chạy lại 2 auth regression tests PASS.
 - Các commit chỉ ở binh; main d16f57f; không push. Kiểm tra working tree và diff lần cuối sau commit vệ sinh.
+
+## Tiếp tục nghiệm thu thiết bị — 2026-10-22 09:30 UTC
+- Yêu cầu mới: chưa tạo thêm commit/push/merge. Bắt đầu ở binh/0b7a1d1, working tree sạch; giữ nguyên các phần đã đạt, không chạy lại suite.
+- Đã đọc ACCEPTANCE.md, PROGRESS.md, docs/DEVICE_ACCEPTANCE.md và FIELD_TEST.md. Không tìm thấy AGENTS.md ở workspace hoặc các thư mục cha đã kiểm tra.
+- APK tồn tại, 150974992 bytes, checksum vẫn c431debcf3999cfe1c8244faac0010160a5044fb67eeee0067ee5f4bb08fb45a; aapt xác nhận package vn.edu.rescuelink.rescue_link, version0.2.0/code2, min26/target35.
+- ADB trong sandbox không mở được socket; đã chạy lại ngoài sandbox theo quyền được cấp: `List of devices attached` trống. Không được kết luận thiết bị đã thử.
+- Chỉ kiểm tra điều kiện cần: host /api/health ok0.2.0 DRILL_ONLY, db/api/dashboard healthy. IP LAN hiện tại192.168.1.54 trên Wi-Fi; gateway dự kiến http://192.168.1.54:18080. Chưa kiểm tra kết nối từ điện thoại.
+- Thư mục bằng chứng riêng: artifacts/private/field/20261022T093021Z/; session.json ghi APK/phiên/roles chưa gán, cases.csv và battery_runs.csv chỉ header, không có kết quả giả. Không lưu token.
+- Đã yêu cầu thao tác vật lý ngắn: cắm cáp dữ liệu, mở khóa/bật USB debugging/xác nhận RSA; nếu VM thì gắn USB vào VM. Đang chờ số máy đã kết nối để tự đọc ADB, gán A/B/C và cài bằng install -r (không uninstall/clear data).
+- AND-02/03/04/E2E-01 vẫn bị chặn. Pin cần các ca60 phút × ít nhất3 lần theo FIELD_TEST; không đo khi cắm sạc và không thay bằng emulator/JVM.
+- Kiểm chữ ký APK bằng apksigner với JDK cục bộ: PASS; APK debuggable. Log APK/ADB nằm trong thư mục bằng chứng riêng, ADB lần kiểm tra tiếp vẫn trống. Không sửa mã nguồn hoặc build lại.
+
+## Gateway VM ↔ Android — 2026-11-28
+- Thêm nút **Kiểm tra máy chủ** trên app; gọi `/api/health` với timeout 5 giây, yêu cầu API đúng `DRILL_ONLY`, không gửi SOS và không gửi DRILL_KEY. Cập nhật hướng dẫn VM/LAN.
+- Sửa bỏ widget test Flutter template bị bỏ sót (tham chiếu lớp `MyApp` và bộ đếm Flutter mẫu). `flutter analyze`: No issues found.
+- Android APK build mới: `assembleDebug` PASS, 150977006 bytes, SHA256 `deee82d929a730f6f9c09048dd8a2086c48ea1b78b99e0a6b687dcf678d5f4d0`.
+- API gateway cục bộ trả `ok`, version `0.2.0`, `DRILL_ONLY`; IP LAN hiện tại `192.168.1.54`, cổng `18080`.
+- ADB ngoài sandbox khởi động được nhưng danh sách thiết bị trống; chưa cài APK/kiểm thử radio/GPS trên máy thật. Cần cắm và xác nhận USB debugging để tiếp tục AND-02/03/04/E2E-01.
+- Cập nhật ngay sau đó: Xiaomi 2201117TG xuất hiện trong ADB; `adb install -r` thành công, app mở foreground. `ping 192.168.1.54` từ điện thoại PASS; UI health-check hiển thị `Kết nối máy chủ OK · v0.2.0 · DRILL_ONLY`. Chưa gửi SOS hoặc thử GPS/Nearby. Phiếu `DEVICE_ACCEPTANCE.md` phản ánh phạm vi này.
+- Nghiệm thu tiếp: quyền vị trí trên Xiaomi đã granted; thao tác Lấy vị trí GPS trả về fix thật với accuracy hiển thị 100 m (không lưu tọa độ trong log/tài liệu). Chưa tạo SOS. Điện thoại khóa màn hình trước bước lưu local; đang chờ mở khóa để force-stop/reopen và xác nhận SQLite. Pin 21% và đang sạc nên không đo pin.
+
+## AI, database và hướng dẫn chạy — 2026-11-28
+- Dashboard: bổ sung phân bố điểm P1/P2/P3 cho preview và incident, tách nhãn văn bản khỏi ưu tiên gợi ý sau safety rules; panel model hiện version, algorithm, số features/split, Macro-F1/Recall P1 so với keyword baseline, data hash và cảnh báo synthetic/uncalibrated.
+- API: thêm admin-only `GET /api/v1/triage/info`; preview giờ trả `class_scores`. Live API trả metadata (train162/validation54/test54; test synthetic Macro-F1 0.7593; P1 recall0.6111; baseline Macro-F1 0.4252; P1 recall0.1667) và phân loại mẫu diễn tập P1 score0.8012. Preview không ghi DB.
+- Model AI hiện hành tái huấn luyện riêng vào `/tmp/rescuelink-ai-review`: parity270 PASS; backend model khác byte trước đó nên đã đồng bộ model hiện hành và evaluation sang `backend/models/`; artifact và report có cùng dataset hash. Compose mount 2 file model/report read-only và hỗ trợ override candidate qua `TRIAGE_MODEL_FILE`/`TRIAGE_EVALUATION_FILE`.
+- Compose rebuild API/dashboard thành công; Postgres container giữ nguyên volume. `npm run build` PASS; `python -m compileall -q backend/app` PASS. Không chạy pytest/bộ test trong lượt này.
+- Thêm `docs/AI_GUIDE.md`, `docs/DATABASE.md`, cập nhật README/START_HERE/ai README. Hướng dẫn có lệnh train, preview, truy vấn PostgreSQL và giữ volume.
+- Laptop dev VM: API `/api/health` và 3 container (`db`, `api`, `dashboard`) healthy. Seed mặc định là replay duplicate; tạo batch mới `artifacts/private/ai-demo-20261128.json`, 3 SOS nhận 201 và hiện có `ai.class_scores` trong PostgreSQL (tổng DB 108). Đây là dữ liệu diễn tập, không phải SOS từ điện thoại.
+
+## Tiếp tục hoàn thiện — 2026-11-28
+- Kiểm tra lại Docker: `rescuelink-dev-db`, `api`, `dashboard` healthy; HTTP `127.0.0.1:18080/api/health` trả `ok`, `0.2.0`, `DRILL_ONLY`. Không chỉnh/xóa volume Postgres.
+- ADB ở lần kiểm tra này không thấy thiết bị. Không restart app hoặc đọc nội dung SOS trên điện thoại. Hồ sơ nghiệm thu ghi nhận hộp tin từng hiển thị một SOS cục bộ, nhưng chưa kiểm chứng ID/restart; không tính là PASS.
+- Cập nhật `ACCEPTANCE.md`, `README.md`, `docs/DEVICE_ACCEPTANCE.md`, `docs/ANDROID.md` để thống nhất bản APK mới, GPS/health đã xác nhận và các giới hạn Android còn lại.

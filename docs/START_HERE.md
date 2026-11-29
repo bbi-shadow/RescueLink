@@ -2,6 +2,7 @@
 
 Đọc `README.md` ở gốc và `ACCEPTANCE.md` trước. Nhánh làm việc là `binh`;
 không cần git init, không merge/push để chạy cục bộ.
+Hướng dẫn riêng: [database](DATABASE.md), [AI phân loại](AI_GUIDE.md), [Android](ANDROID.md).
 
 ## Máy Ubuntu hiện tại
 
@@ -14,7 +15,7 @@ curl http://localhost:18080/api/health
 python scripts/seed_demo.py --url http://localhost:18080
 ```
 
-Web: http://localhost:18080, dùng ADMIN_TOKEN trong `.env` cục bộ.
+Web: http://localhost:18080. Lần đầu khởi tạo admin bằng ADMIN_TOKEN trong `.env`; sau đó đăng nhập bằng tài khoản riêng. Admin tạo tài khoản điều phối trong mục **Quản lý tài khoản**.
 DRILL_KEY chỉ nhập ở gateway. Không chụp/in token trong báo cáo.
 8080 đang thuộc dịch vụ khác, không dừng dịch vụ đó.
 
@@ -72,5 +73,6 @@ Debug cho HTTP LAN, release cần HTTPS. Cấu hình USB/permissions/GPS/Nearby:
 
 ## Tiếp tục phần còn lại
 
-`PROGRESS.md` ghi commit, dịch vụ, lệnh và checkpoint. Bốn tiêu chí còn bị chặn
-là AND-02/03/04 và E2E-01 do thiếu thiết bị. Không suy kết quả radio từ APK hay simulator.
+`PROGRESS.md` ghi commit, dịch vụ, lệnh và checkpoint. Một máy Xiaomi đã xác minh
+GPS và API health; SQLite sau restart, upload SOS, Nearby, pin và A→B→C còn phải thử.
+Cần ba máy thật cho luồng nhiều hop. Không suy kết quả radio từ APK hay simulator.
