@@ -28,6 +28,29 @@ class AuditEvent(Base):
     at_ms = Column(BigInteger, nullable=False)
 
 
+class Operator(Base):
+    __tablename__ = "operators"
+    username = Column(String(64), primary_key=True)
+    password_hash = Column(String(256), nullable=False)
+    role = Column(String(16), nullable=False, default="operator")
+    created_at_ms = Column(BigInteger, nullable=False)
+
+
+class AppUser(Base):
+    __tablename__ = "app_users"
+    user_id = Column(String(36), primary_key=True)
+    username = Column(String(64), unique=True, nullable=False, index=True)
+    password_hash = Column(String(256), nullable=False)
+    created_at_ms = Column(BigInteger, nullable=False)
+
+
+class AppDeviceKey(Base):
+    __tablename__ = "app_device_keys"
+    user_id = Column(String(36), primary_key=True)
+    key_id = Column(String(64), primary_key=True)
+    created_at_ms = Column(BigInteger, nullable=False)
+
+
 def connect_database(url):
     kwargs = {"check_same_thread": False} if url.startswith("sqlite") else {}
     engine = create_engine(url, connect_args=kwargs, pool_pre_ping=True)

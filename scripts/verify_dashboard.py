@@ -5,7 +5,9 @@ Uses .env locally; never prints credentials. Creates signed drill fixtures, reta
 in the development database. No intercepted routes or mocked API responses.
 """
 import argparse
+import getpass
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,7 +27,13 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     settings = dict(line.split('=', 1) for line in (root / '.env').read_text().splitlines() if '=' in line and not line.startswith('#'))
-    auth = {'Authorization': 'Bearer ' + settings['ADMIN_TOKEN']}
+    username = os.environ.get('RESCUELINK_TEST_USERNAME') or input('Dashboard username: ').strip()
+    password = os.environ.get('RESCUELINK_TEST_PASSWORD') or getpass.getpass('Dashboard password: ')
+    with httpx.Client(base_url=args.url, timeout=15) as auth_client:
+        login = auth_client.post('/api/v1/auth/login', json={'username': username, 'password': password})
+        if login.status_code != 200:
+            raise SystemExit('Dashboard login failed. Initialize an admin account first; credentials were not printed.')
+        auth = {'Authorization': 'Bearer ' + login.json()['access_token']}
     upload = {'X-Drill-Key': settings['DRILL_KEY']}
     args.artifacts.mkdir(parents=True, exist_ok=True)
     with httpx.Client(base_url=args.url, timeout=15) as api:
@@ -48,12 +56,12 @@ def main():
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(args.url)
-            page.get_by_label('Mã truy cập').fill('invalid-token-which-is-long-enough')
-            page.get_by_role('button', name='Vào bảng điều phối →').click()
-            expect(page.get_by_text('Mất đồng bộ:', exact=False)).to_contain_text('không hợp lệ')
-            page.get_by_role('button', name='Đăng xuất').click()
-            page.get_by_label('Mã truy cập').fill(settings['ADMIN_TOKEN'])
-            page.get_by_role('button', name='Vào bảng điều phối →').click()
+            page.get_by_label('Tên đăng nhập').fill(username)
+            page.get_by_label('Mật khẩu').fill('invalid-password-which-is-long-enough')
+            page.get_by_role('button', name='Đăng nhập →').click()
+            expect(page.get_by_role('alert')).to_contain_text('không đúng')
+            page.get_by_label('Mật khẩu').fill(password)
+            page.get_by_role('button', name='Đăng nhập →').click()
             expect(page.locator('.sos-card')).to_have_count(100)
             checks.append('auth and list')
             page.get_by_role('button', name='Trang sau').click()

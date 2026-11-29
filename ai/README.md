@@ -33,3 +33,5 @@ Tài liệu chính thức:
 ## Khả dụng và kiểm chứng phiên 2026-10-22
 
 Train riêng `/tmp/rescuelink-ai-validation-final` đạt parity270 và macro-F1 test tổng hợp0.7592838196286472. Artifact backend và AI được test bằng byte equality. JSON thiếu/hỏng, weights sai chiều/không hữu hạn hoặc lỗi đọc file chuyển sang rules fallback và vẫn nhận SOS; log chỉ loại lỗi, không nội dung/token. Model cache theo đường dẫn: thay artifact cần restart API; tin đã lưu giữ AI cũ theo thiết kế.
+
+Hướng dẫn thao tác dashboard, xem phân bố điểm P1/P2/P3 và đưa candidate model vào Docker dev: [`docs/AI_GUIDE.md`](../docs/AI_GUIDE.md). Thông tin schema lưu dự đoán và audit ở [`docs/DATABASE.md`](../docs/DATABASE.md).

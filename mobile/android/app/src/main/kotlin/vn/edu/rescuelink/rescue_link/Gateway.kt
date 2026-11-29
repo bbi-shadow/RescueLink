@@ -14,6 +14,30 @@ object Gateway {
         val delay = (15_000L * (1L shl (failures - 1))).coerceAtMost(300_000L)
         retryAt = android.os.SystemClock.elapsedRealtime() + delay + java.util.Random().nextInt(3000)
     }
+    /** Checks VM/LAN reachability without sending a drill packet or exposing credentials. */
+    fun check(context: Context): String {
+        val prefs = context.getSharedPreferences("gateway", Context.MODE_PRIVATE)
+        val base = prefs.getString("base_url", "")!!.trimEnd('/')
+        require(base.isNotBlank()) { "Nhập URL máy chủ rồi lưu cấu hình trước" }
+        var connection: HttpURLConnection? = null
+        try {
+            connection = URL("$base/api/health").openConnection() as HttpURLConnection
+            connection.instanceFollowRedirects = false
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
+            val status = connection.responseCode
+            require(status in 200..299) { "Máy chủ trả HTTP $status; kiểm tra URL, cổng và firewall VM" }
+            val response = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            require(response.optString("status") == "ok" && response.optString("mode") == "DRILL_ONLY") {
+                "Đã kết nối nhưng đây không phải API RescueLink diễn tập"
+            }
+            return "Kết nối máy chủ OK · v${response.optString("version", "?")} · DRILL_ONLY"
+        } catch (e: Exception) {
+            if (e.message?.startsWith("Máy chủ trả") == true || e.message?.startsWith("Đã kết nối") == true) throw e
+            throw IllegalStateException("Không kết nối được máy chủ: ${e.message ?: e.javaClass.simpleName}. Kiểm tra IP VM, cổng và mạng LAN.", e)
+        } finally { connection?.disconnect() }
+    }
     @Synchronized fun sync(context: Context, force: Boolean = false): Int {
         val prefs = context.getSharedPreferences("gateway", Context.MODE_PRIVATE)
         val base = prefs.getString("base_url", "")!!.trimEnd('/')

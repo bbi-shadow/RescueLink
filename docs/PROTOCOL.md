@@ -40,7 +40,7 @@ Server chỉ nhận tin mới còn TTL. Gửi lại tin đã commit vẫn trả 
 - Chưa có signed receipt lan truyền giữa peer.
 - Server lưu SOS độc lập với TTL truyền; TTL hết không tự đóng incident.
 - `NEW → VERIFIED → ASSIGNED → RESOLVED`; cần version khớp và đội khi phân công.
-- Audit ghi actor là operator demo chung; chưa phải hệ thống định danh nhân sự.
+- Dashboard lưu actor theo tài khoản admin/operator riêng. Tài khoản bootstrap dùng ADMIN_TOKEN một lần; phiên HMAC hết hạn sau 8 giờ. Đây vẫn là xác thực MVP, chưa có MFA, quy trình quên mật khẩu hoặc HTTPS cấu hình sẵn.
 
 ## Giới hạn
 

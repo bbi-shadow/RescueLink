@@ -1,6 +1,6 @@
 # Chạy Flutter/Android
 
-Đã kiểm chứng build debug trên Ubuntu 2026-10-22: Flutter3.47.7, JDK21, AGP9.1/Gradle9.3.1, SDK36/NDK28.2.13676358; analyze và3 widget/4 JVM tests đạt. Chưa có Android trong adb để thử thiết bị. Xem `DEVICE_ACCEPTANCE.md`.
+Đã kiểm chứng build debug trên Ubuntu: Flutter3.47.7, JDK21, AGP9.1, Gradle9.3.1, SDK36/NDK28.2.13676358; analyze, 4 widget tests và 5 JVM tests đạt. Ngày 2026-11-28, APK cài/mở trên Xiaomi 2201117TG, GPS trả fix thật và health API laptop kết nối được; ADB hiện không thấy thiết bị. Nearby nhiều máy, persistence sau restart và E2E chưa nghiệm thu. Xem `DEVICE_ACCEPTANCE.md`.
 
 ## Chuẩn bị
 
@@ -64,6 +64,18 @@ Không cần Internet lúc tạo khóa, ký, lưu hoặc truyền P2P. App và G
 - Nhập URL gốc, không thêm `/api` vì app tự thêm `/api/v1/sos`.
 - DRILL_KEY lấy từ `.env` của server. Không nhập ADMIN_TOKEN vào gateway.
 - Máy A/B không upload thì để trống cấu hình server.
+- Trên điện thoại, bấm **Kiểm tra máy chủ** để gọi `/api/health` trước khi đồng bộ. Thành công xác nhận đường mạng tới đúng API RescueLink `DRILL_ONLY`; thao tác này không gửi SOS và không kiểm tra DRILL_KEY. Nếu thất bại, kiểm tra IP VM, chế độ Bridged, firewall/cổng 18080 và AP isolation.
+
+## Tài khoản người gửi SOS
+
+1. Lưu URL gốc máy chủ tại tab **Tiếp sức**; đăng ký/đăng nhập dùng URL này.
+2. Mở tab **Tài khoản**, tạo tài khoản với username và mật khẩu tối thiểu 12 ký tự, hoặc đăng nhập.
+3. Khi đăng nhập, app liên kết khóa ký Android Keystore với tài khoản. SOS tiếp theo chứa account ID đã ký; server chỉ chấp nhận liên kết đúng giữa account ID và khóa nguồn.
+4. Đăng xuất khóa phần SOS và đưa app về màn hình đăng nhập. Khi phiên còn hạn, SOS vẫn tạo/lưu ngoại tuyến; sau khi phiên hết hạn cần kết nối lại và đăng nhập.
+
+Phiên 8 giờ được mã hóa AES-GCM bằng khóa Android Keystore; app không lưu mật khẩu. Đăng ký/đăng nhập cần kết nối máy chủ. Cấu hình HTTP chỉ dành cho mạng LAN diễn tập; không dùng tài khoản/mật khẩu thật hoặc mạng công cộng.
+
+App khóa các chức năng cho tới khi đăng nhập/đăng ký. Màn hình đầu tiên nhận URL gốc API, nên không cần vào phần cấu hình relay trước. Tab **Tài khoản** có mục **Yêu cầu của tôi** để tải SOS đã đồng bộ và xem trạng thái tiếp nhận, xác minh, phân công hoặc hoàn tất. Dùng nút làm mới để hỏi API lại. SOS ngoại tuyến hoặc chưa đồng bộ chưa có trạng thái máy chủ.
 
 `debug` cho phép HTTP trong LAN để test; manifest main mặc định chặn cleartext. Bản release cần máy chủ HTTPS hợp lệ. Đừng đưa app debug chứa dữ liệu nhạy cảm lên môi trường thực tế.
 
