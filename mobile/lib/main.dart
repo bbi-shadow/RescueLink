@@ -146,7 +146,7 @@ class _HomePageState extends State<HomePage> {
             box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Mức độ người gửi khai báo', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
-              DropdownButtonFormField<int>(value: priority, items: const [DropdownMenuItem(value: 1, child: Text('P1 · Cần hỗ trợ khẩn cấp')), DropdownMenuItem(value: 2, child: Text('P2 · Cần hỗ trợ sớm')), DropdownMenuItem(value: 3, child: Text('P3 · Hỗ trợ thông thường'))], onChanged: (v) => setState(() => priority = v ?? 2)),
+              DropdownButtonFormField<int>(initialValue: priority, items: const [DropdownMenuItem(value: 1, child: Text('P1 · Cần hỗ trợ khẩn cấp')), DropdownMenuItem(value: 2, child: Text('P2 · Cần hỗ trợ sớm')), DropdownMenuItem(value: 3, child: Text('P3 · Hỗ trợ thông thường'))], onChanged: (v) => setState(() => priority = v ?? 2)),
               const SizedBox(height: 16), TextFormField(controller: text, maxLength: 1000, minLines: 3, maxLines: 6, decoration: const InputDecoration(labelText: 'Mô tả tình huống diễn tập', hintText: 'Có bao nhiêu người, đang gặp vấn đề gì?'), validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Nhập ít nhất 3 ký tự' : null),
               const SizedBox(height: 8), TextFormField(controller: count, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Số người cần hỗ trợ'), validator: (v) { final n = int.tryParse(v ?? ''); return n == null || n < 1 || n > 1000 ? 'Nhập từ 1 đến 1000' : null; }),
               const SizedBox(height: 12), Wrap(spacing: 8, children: needLabels.entries.map((e) => FilterChip(label: Text(e.value), selected: needs.contains(e.key), onSelected: (checked) => setState(() { if (checked) { needs.add(e.key); } else { needs.remove(e.key); } }))).toList()),
@@ -205,7 +205,7 @@ class _HomePageState extends State<HomePage> {
             OutlinedButton(onPressed: busy ? null : () => act(() async { final log = await native.invokeMethod<String>('exportMeasurements'); await Clipboard.setData(ClipboardData(text: log ?? '')); notice('Đã sao chép nhật ký đo JSONL; dán vào file trên máy tính.'); }), child: const Text('Sao chép nhật ký đo')),
             SelectableText(((state['logs'] as List?) ?? []).reversed.join('\n'), style: const TextStyle(fontSize: 10, fontFamily: 'monospace'))])),
         ],
-        const SizedBox(height: 20), const Text('v0.1 · Có chữ ký số, CHƯA mã hóa đầu cuối. Chỉ dùng dữ liệu diễn tập. Ảnh, âm thanh và AI huấn luyện chưa có trong bản này.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+        const SizedBox(height: 20), const Text('v0.2 · Có chữ ký số, CHƯA mã hóa đầu cuối. Chỉ dùng dữ liệu diễn tập. AI trên máy chủ chỉ gợi ý; chưa hỗ trợ ảnh, âm thanh.', style: TextStyle(fontSize: 11, color: Colors.grey)),
       ]))),
       bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (i) => setState(() => tab = i), destinations: const [
         NavigationDestination(icon: Icon(Icons.sos), label: 'Tạo SOS'),

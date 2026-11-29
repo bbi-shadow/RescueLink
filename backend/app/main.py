@@ -62,11 +62,11 @@ def create_app(database_url=None, admin_token=None, drill_key=None):
             yield db
 
     def require_admin(authorization: str = Header(default="")):
-        if not hmac.compare_digest(authorization, "Bearer " + admin):
+        if not hmac.compare_digest(authorization.encode("utf-8"), ("Bearer " + admin).encode("utf-8")):
             raise HTTPException(401, "Dashboard token không hợp lệ")
 
     def require_gateway(x_drill_key: str = Header(default="")):
-        if not hmac.compare_digest(x_drill_key, gateway_key):
+        if not hmac.compare_digest(x_drill_key.encode("utf-8"), gateway_key.encode("utf-8")):
             raise HTTPException(401, "Drill key không hợp lệ")
 
     def view(row):

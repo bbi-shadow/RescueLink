@@ -29,3 +29,7 @@ Tài liệu chính thức:
 - https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html
 - https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction
 - https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data
+
+## Khả dụng và kiểm chứng phiên 2026-10-22
+
+Train riêng `/tmp/rescuelink-ai-validation-final` đạt parity270 và macro-F1 test tổng hợp0.7592838196286472. Artifact backend và AI được test bằng byte equality. JSON thiếu/hỏng, weights sai chiều/không hữu hạn hoặc lỗi đọc file chuyển sang rules fallback và vẫn nhận SOS; log chỉ loại lỗi, không nội dung/token. Model cache theo đường dẫn: thay artifact cần restart API; tin đã lưu giữ AI cũ theo thiết kế.
